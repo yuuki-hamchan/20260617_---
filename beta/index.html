@@ -2409,13 +2409,12 @@ function mdWeekly(ym,w,need){var weeks=mdWeeks(ym),hit=0,den=0,cur=null;
   return{rate:rate,txt:txt};}
 function mdMonthDays(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7),n=new Date(y,m,0).getDate(),res=[];
   for(var i=1;i<=n;i++){var k=ym+'-'+mdPad(i);if(k<=TDK)res.push(k);}return res;}
-function mdNoteStreak(){var day=TDK,n=0;var done=function(k){var s=mdSub(k,'publish','note');return !!(s&&s._done);};
-  if(!done(day))day=mdAdd(day,-1);var end=day;
-  while(done(day)){n++;day=mdAdd(day,-1);}
-  var b=mdData().base.note;if(b&&mdNum(b.n)!==null&&b.d){var start=mdAdd(day,1);
-    if(end<=b.d)return mdNum(b.n);
-    if(start<=mdAdd(b.d,1)){var c=0,k=mdAdd(b.d,1);while(k<=end){c++;k=mdAdd(k,1);}return mdNum(b.n)+c;}}
-  return n;}
+function mdDaysBetween(a,b){return Math.round((mdParse(b)-mdParse(a))/86400000);}
+// 基準があれば「基準の日数＋基準日から今日までの日数」（アプリのチェックは見ない）
+function mdNoteStreak(){var b=mdData().base.note;
+  if(b&&mdNum(b.n)!==null&&b.d)return mdNum(b.n)+Math.max(0,mdDaysBetween(b.d,TDK));
+  var day=TDK,n=0;var done=function(k){var s=mdSub(k,'publish','note');return !!(s&&s._done);};
+  if(!done(day))day=mdAdd(day,-1);while(done(day)){n++;day=mdAdd(day,-1);}return n;}
 function mdWaist(){var ks=Object.keys(D.subRec).sort(),first=null,last=null;
   ks.forEach(function(k){if(k>TDK)return;var s=mdSub(k,'health','waist');var v=s&&mdNum(s.cm);if(v){if(first===null)first={k:k,v:v};last={k:k,v:v};}});
   return{first:first,last:last};}
@@ -2442,7 +2441,7 @@ function mdCalc(cell,ym){
   if(cell[1]!=='auto')return{rate:null,txt:MD_TYPE[cell[1]]};
   var base=mdData().base;
   if(r.k==='noteStreak'){var v=mdNoteStreak(),b=base.note;
-    return{rate:v/r.target,txt:'連続 '+v+' / '+r.target+'日'+(b?'':'（アプリの記録だけで計算中。「⚙ 基準値」で入力できます）')};}
+    return{rate:v/r.target,txt:'連続 '+v+' / '+r.target+'日'+(b?'<br><span style="font-size:13px;color:#c0b090">（'+(+b.d.slice(5,7))+'/'+(+b.d.slice(8))+'に'+b.n+'日 → そこから毎日+1。noteの数字とずれたら「⚙ 基準値」で直してください）</span>':'<br><span style="font-size:13px;color:#c0b090">（基準値が未入力のため、アプリでチェックした連続日数で計算中。「⚙ 基準値」に今の連続日数を入れてください）</span>')};}
   if(r.k==='booksMonth'){var t={};mdMonthDays(ym).forEach(function(k){readDay(k).books.forEach(function(x){if(x.title)t[x.title]=1;});});
     var n=Object.keys(t).length;return{rate:n/r.target,txt:'今月読んだ本 '+n+'冊'+(n?'（'+Object.keys(t).join('／')+'）':'')};}
   if(r.k==='expenseMonth'){var days=mdMonthDays(ym),c=days.filter(function(k){var s=mdSub(k,'finance','expense');return s&&s._done;}).length;
@@ -2526,7 +2525,7 @@ function mdSetDone(id,v,ti,ci){var m=mdData(),y=mdYear(mdYM());m.done[y]=m.done[
   if(!v)delete m.done[y][id];else{var old=m.done[y][id];m.done[y][id]={s:v,d:(old&&old.s===v)?old.d:TDK};}
   sv();renderMandala();mdOpenCell(ti,ci);showMsg(v==='done'?'🟨 完了！おめでとう！':v==='part'?'🟧 途中にしました':'□ まだに戻しました');}
 function mdOpenBase(){var b=mdData().base,nb=b.note||{};
-  mdPop('⚙ 基準値','<div class="md-dt">自動のマスの出発点です。</div>'
+  mdPop('⚙ 基準値','<div class="md-dt">自動のマスの出発点です。noteは入れた日から毎日+1されます。月1回くらい、noteに出ている連続日数に合わせてください。</div>'
    +'<div class="md-in"><div class="md-inl">noteの連続投稿日数</div><div class="md-row"><input id="mb-n" type="number" inputmode="numeric" value="'+(nb.n!=null?nb.n:'')+'"><span>日</span></div>'
    +'<div class="md-inl">↑ 何日の時点？</div><div class="md-row"><input id="mb-d" type="date" value="'+(nb.d||TDK)+'"></div>'
    +'<div class="md-inl" style="margin-top:8px">腹囲の基準（−5cmの出発点）</div><div class="md-row"><input id="mb-w" type="number" inputmode="decimal" value="'+(b.waist!=null?b.waist:'')+'"><span>cm</span></div>'
