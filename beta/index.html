@@ -38,6 +38,10 @@ b.y{color:#f0c040}b.o{color:#e07020}
 .md-blk{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
 .md-c.md-s{min-height:0;aspect-ratio:1;padding:0;font-size:12px;border-width:1px}
 .md-dt{font-size:15px;color:#f0e6c8;line-height:1.7;margin-top:8px}
+.md-hp{width:90%;height:7px;background:#2a0a0a;border:1px solid #f0c040;margin-top:5px}
+.md-hp>div{height:100%;background:linear-gradient(90deg,#e04040,#ff8060)}
+.md-hp.big{width:100%;height:14px;margin:4px 0}
+.md-center.md-yellow .md-tn{color:#2a1a00}
 .md-in{margin-top:10px;border-top:1px solid #4a3a6a;padding-top:8px}
 .md-inl{font-size:15px;color:#f0c040;margin:4px 0}
 .md-row{display:flex;align-items:center;gap:8px}
@@ -587,6 +591,7 @@ const QUESTS=[
      {id:'standfm',name:'stand.fm',icon:'🎙',special:'check',fields:[]},
      {id:'x',name:'X',icon:'✖',special:'check',fields:[]},
      {id:'insta',name:'Instagram',icon:'📸',special:'check',fields:[]},
+     {id:'aiarticle',name:'介護×AI記事',icon:'🤖',special:'check',fields:[]},
    ]},
   {id:'exercise',name:'運動',icon:'⚔',color:'#d04080',special:'exercise',
    subs:[
@@ -601,6 +606,9 @@ const QUESTS=[
      {id:'coffee',name:'コーヒー',icon:'☕',special:'check',fields:[]},
      {id:'clean',name:'掃除',icon:'🧹',special:'check',fields:[]},
      {id:'meditate',name:'瞑想',icon:'🧘',special:'check',fields:[]},
+     {id:'sleeprule',name:'睡眠ルールを守った',icon:'🌙',special:'check',fields:[]},
+     {id:'weekreview',name:'週の予定の見直し',icon:'🗓',special:'check',fields:[]},
+     {id:'restday',name:'何もしない休日',icon:'🛋',special:'check',fields:[]},
      {id:'smemo',name:'その他',icon:'📝',special:'memo',fields:[{k:'comment',l:'コメント'}]},
    ]},
   {id:'health',name:'健康',icon:'🏃',color:'#e08020',special:'free',
@@ -616,6 +624,8 @@ const QUESTS=[
    subs:[
      {id:'sales',name:'営業',icon:'📞',fields:[{k:'count',l:'件数'}]},
      {id:'project',name:'案件',icon:'📋',special:'select',options:['未作成','作成中','完成'],fields:[]},
+     {id:'training',name:'AI研修をした',icon:'🎤',special:'check',fields:[]},
+     {id:'meetup',name:'地域の集まりに参加',icon:'🤝',special:'check',fields:[]},
      {id:'memo',name:'その他',icon:'📝',special:'memo',fields:[{k:'comment',l:'コメント'}]},
    ]},
   {id:'finance',name:'財務',icon:'💰',color:'#20a0c0',special:'free',
@@ -638,6 +648,14 @@ const QUESTS=[
    ]},
   {id:'language',name:'語学',icon:'🌍',color:'#c08020',
    subs:[{id:'ltotal',name:'合計',icon:'🌍',fields:[{k:'min',l:'時間分'},{k:'pages',l:'ページ'},{k:'words',l:'単語数'}]}]},
+  {id:'play',name:'遊び',icon:'🏕',color:'#40a060',special:'free',
+   subs:[
+     {id:'camp',name:'キャンプ',icon:'⛺',special:'check',fields:[]},
+     {id:'touring',name:'ツーリング',icon:'🏍',special:'check',fields:[]},
+     {id:'bike',name:'自転車',icon:'🚲',special:'check',fields:[]},
+     {id:'cook',name:'自炊',icon:'🍳',special:'check',fields:[]},
+     {id:'plant',name:'植物の世話',icon:'🪴',special:'check',fields:[]},
+   ]},
 ];
 
 // 保存場所はバージョンが変わっても固定。初回だけ、旧バージョンの記録（一番新しいもの）を引き継ぐ
@@ -2326,11 +2344,11 @@ var MANDALA={year:2027,theme:'稼いで、整えて、楽しむ2027',center:'202
   ['有料記事の売上で月1万円を1回達成する','num',{m:'maxMonth',t:10000,u:'円',l:'その月の有料記事の売上'}],
   ['プロフィールを整えて、オンラインAI相談の窓口を置く','done'],
   ['オンラインAI相談を年3件受ける','num',{m:'count',t:3,u:'件'}],
-  ['「介護×AI」テーマの記事を週1本書く','soon'],
+  ['「介護×AI」テーマの記事を週1本書く','auto',{k:'weekly',w:'sub',q:'publish',s:'aiarticle',need:1,sub:'介護×AI記事'}],
   ['フォロワー1,500人に到達する','num',{m:'value',t:1500,u:'人',l:'今のフォロワー数'}],
   ['読者アンケートを1回やって、読者層を把握する','done']]},
  {n:'営業・紹介',i:'🤝',c:[
-  ['地域の集まりに年12回以上顔を出す（福祉系周回・商工会・2グループ合計）','soon'],
+  ['地域の集まりに年12回以上顔を出す（福祉系周回・商工会・2グループ合計）','auto',{k:'yearCount',q:'work',s:'meetup',target:12,u:'回',sub:'地域の集まりに参加'}],
   ['サービス一覧の名刺・チラシを作る','done'],
   ['集まりでAI活用の小ネタ発表を1回する','done'],
   ['地域で無料AI相談会を1回開く','done'],
@@ -2363,17 +2381,17 @@ var MANDALA={year:2027,theme:'稼いで、整えて、楽しむ2027',center:'202
   ['腹筋のラインが見える体を写真で確認し、維持する','done'],
   ['1日8,000歩以上を週5日達成する','auto',{k:'weekly',w:'steps',need:5}],
   ['休肝日を週3日作る','auto',{k:'weekly',w:'nodrink',need:3}],
-  ['夜勤明けの睡眠ルールを守る（起床時刻を前日に決める）','soon'],
-  ['週の予定をカレンダーで時間ブロックし、週1回見直す','soon']]},
+  ['夜勤明けの睡眠ルールを守る（起床時刻を前日に決める）','auto',{k:'monthCount',q:'seishin',s:'sleeprule',target:4,u:'回',sub:'睡眠ルールを守った'}],
+  ['週の予定をカレンダーで時間ブロックし、週1回見直す','auto',{k:'weekly',w:'sub',q:'seishin',s:'weekreview',need:1,sub:'週の予定の見直し'}]]},
  {n:'遊びと暮らし',i:'🏕',c:[
-  ['キャンプに2か月に1回行く（年6回）','soon'],
-  ['W650でツーリングに月1回出る','soon'],
-  ['自転車ライドを月2回する','soon'],
-  ['観葉植物を枯らさず育てる','soon'],
-  ['自炊を週3日以上する','soon'],
+  ['キャンプに2か月に1回行く（年6回）','auto',{k:'yearCount',q:'play',s:'camp',target:6,u:'回',sub:'キャンプ'}],
+  ['W650でツーリングに月1回出る','auto',{k:'monthCount',q:'play',s:'touring',target:1,u:'回',sub:'ツーリング'}],
+  ['自転車ライドを月2回する','auto',{k:'monthCount',q:'play',s:'bike',target:2,u:'回',sub:'自転車'}],
+  ['観葉植物を枯らさず育てる','auto',{k:'weekly',w:'sub',q:'play',s:'plant',need:1,sub:'植物の世話'}],
+  ['自炊を週3日以上する','auto',{k:'weekly',w:'sub',q:'play',s:'cook',need:3,sub:'自炊'}],
   ['MBリスナー・note仲間と会う機会を年4回作る','num',{m:'count',t:4,u:'回'}],
   ['新しい体験を年3つする','num',{m:'count',t:3,u:'つ'}],
-  ['何もしない休日を月2日確保する','soon']]}
+  ['何もしない休日を月2日確保する','auto',{k:'monthCount',q:'seishin',s:'restday',target:2,u:'日',sub:'何もしない休日'}]]}
  ]};
 MANDALA.themes.forEach(function(t,ti){t.c.forEach(function(c,ci){c.id=ti+'-'+ci;});});
 var MD_TYPE={auto:'自動',soon:'自動（準備中）',num:'数字入力',done:'完了チェック'};
@@ -2386,7 +2404,9 @@ function mdSub(day,q,s){var r=D.subRec[day];return r&&r[q]&&r[q][s];}
 function mdQDone(day,q){var r=D.subRec[day]&&D.subRec[day][q];return !!(r&&Object.values(r).some(function(x){return x&&x._done;}));}
 function mdNum(v){var n=parseFloat(v);return isNaN(n)?null:n;}
 // その日に条件を満たしたか
-function mdDayHit(w,day){
+function mdSubDone(day,q,s){var x=mdSub(day,q,s);return !!(x&&x._done);}
+function mdDayHit(w,day,r){
+  if(w==='sub')return mdSubDone(day,r.q,r.s);
   if(w==='exercise')return mdQDone(day,'exercise');
   if(w==='steps'){var s=mdSub(day,'health','steps');return !!(s&&mdNum(s.steps)>=8000);}
   if(w==='nodrink')return D.nodrink&&D.nodrink[day]==='yes';
@@ -2395,11 +2415,11 @@ function mdDayHit(w,day){
 function mdWeeks(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7),d=new Date(y,m-1,1),res=[];
   while(d.getDay()!==1)d.setDate(d.getDate()+1);
   while(d.getMonth()===m-1){var k=mdKey(d);if(k<=TDK)res.push(k);d.setDate(d.getDate()+7);}return res;}
-function mdWeekly(ym,w,need){var weeks=mdWeeks(ym),hit=0,den=0,cur=null;
+function mdWeekly(ym,w,need,r){var weeks=mdWeeks(ym),hit=0,den=0,cur=null;
   weeks.forEach(function(mon){var c=0,measure={kg:0,cm:0};
     for(var i=0;i<7;i++){var day=mdAdd(mon,i);if(day>TDK)break;
       if(w==='measure'){var a=mdSub(day,'health','weight'),b=mdSub(day,'health','waist');if(a&&mdNum(a.kg))measure.kg=1;if(b&&mdNum(b.cm))measure.cm=1;}
-      else if(mdDayHit(w,day))c++;}
+      else if(mdDayHit(w,day,r))c++;}
     if(w==='measure')c=(measure.kg&&measure.cm)?1:0;
     var ended=mdAdd(mon,6)<TDK,ok=c>=need;
     if(ended||ok){den++;if(ok)hit++;}
@@ -2446,7 +2466,11 @@ function mdCalc(cell,ym){
     var n=Object.keys(t).length;return{rate:n/r.target,txt:'今月読んだ本 '+n+'冊'+(n?'（'+Object.keys(t).join('／')+'）':'')};}
   if(r.k==='expenseMonth'){var days=mdMonthDays(ym),c=days.filter(function(k){var s=mdSub(k,'finance','expense');return s&&s._done;}).length;
     return{rate:days.length?c/days.length:0,txt:'今月の支出記録 '+c+' / '+days.length+'日'};}
-  if(r.k==='weekly')return mdWeekly(ym,r.w,r.need);
+  if(r.k==='weekly'){var wk=mdWeekly(ym,r.w,r.need,r);if(r.sub)wk.txt+='<br><span style="font-size:13px;color:#c0b090">（クエストの「'+r.sub+'」にチェックした日を数えます）</span>';return wk;}
+  if(r.k==='monthCount'){var mc=mdMonthDays(ym).filter(function(k){return mdSubDone(k,r.q,r.s);}).length;
+    return{rate:mc/r.target,txt:'今月 '+mc+' / '+r.target+r.u+'（毎月リセット）<br><span style="font-size:13px;color:#c0b090">（クエストの「'+r.sub+'」にチェックした日を数えます）</span>'};}
+  if(r.k==='yearCount'){var yc=0;mdMonthsUpTo(ym).forEach(function(m){mdMonthDays(m).forEach(function(k){if(mdSubDone(k,r.q,r.s))yc++;});});
+    return{rate:yc/r.target,txt:mdYear(ym)+'年の合計 '+yc+' / '+r.target+r.u+'<br><span style="font-size:13px;color:#c0b090">（クエストの「'+r.sub+'」にチェックした日を数えます）</span>'};}
   if(r.k==='waistDrop'){var w=mdWaist(),b0=mdNum(base.waist)||(w.first&&w.first.v);
     if(!w.last||!b0)return{rate:0,txt:'腹囲の記録がまだありません'};
     var drop=Math.round((b0-w.last.v)*10)/10;
@@ -2472,7 +2496,7 @@ function renderMandala(){
   if(view==='top'){
     var cells=[];MANDALA.themes.forEach(function(t,ti){var n=mdThemeCount(t,ym);
       cells[MD_POS[ti]]='<button class="md-c md-th" onclick="window._mdView='+ti+';renderMandala()"><span class="md-ic">'+t.i+'</span><span class="md-tn">'+t.n+'</span><span class="md-cnt"><b class="y">■</b>'+n.y+' <b class="o">■</b>'+n.o+' /8</span></button>';});
-    cells[4]='<button class="md-c md-center" onclick="mdOpenCenter()"><span class="md-ic">👑</span><span class="md-tn" style="white-space:pre-line;font-size:12px;line-height:1.35">'+MANDALA.centerShort+'</span></button>';
+    var bb=mdBoss(ym);cells[4]='<button class="md-c md-center'+(bb.best>=MD_BOSS_T?' md-yellow':'')+'" onclick="mdOpenCenter()"><span class="md-ic">👑</span><span class="md-tn" style="white-space:pre-line;font-size:12px;line-height:1.35">'+MANDALA.centerShort+'</span>'+mdBossBar(bb)+'</button>';
     h+='<div class="md-grid">'+cells.join('')+'</div>'
       +'<div class="md-legend"><b class="y">■</b>達成（100%）　<b class="o">■</b>もう一歩（50%以上）</div>'
       +'<button class="rbtn" style="width:100%;margin:8px 0 0" onclick="window._mdView=\'all\';renderMandala()">🔲 全体（9×9）を見る</button>'
@@ -2490,7 +2514,7 @@ function renderMandala(){
     t3.c.forEach(function(cell,ci){cs[MD_POS[ci]]=mdCellHTML(cell,ti3,ci,ym,false);});
     cs[4]='<div class="md-c md-th md-mid"><span class="md-ic">'+t3.i+'</span><span class="md-tn">'+t3.n+'</span></div>';
     h+='<div class="md-grid">'+cs.join('')+'</div>'
-      +'<div class="md-legend">⚡自動　⏳準備中　✏数字入力　✔完了チェック</div>'
+      +'<div class="md-legend">⚡自動　✏数字入力　✔完了チェック</div>'
       +'<div style="display:flex;gap:6px;margin-top:8px">'
       +'<button class="rbtn" style="flex:1;margin:0" onclick="window._mdView=('+ti3+'+7)%8;renderMandala()">◀ 前</button>'
       +'<button class="rbtn" style="flex:1;margin:0" onclick="window._mdView=\'top\';renderMandala()">全体へ</button>'
@@ -2535,7 +2559,26 @@ function mdOpenBase(){var b=mdData().base,nb=b.note||{};
 function mdSaveBase(){var b=mdData().base,n=mdNum(document.getElementById('mb-n').value),d=document.getElementById('mb-d').value,w=mdNum(document.getElementById('mb-w').value);
   if(n===null)delete b.note;else b.note={n:n,d:d||TDK};if(w===null)delete b.waist;else b.waist=w;
   sv();document.getElementById('md-ov').remove();renderMandala();showMsg('⚙ 基準値を保存しました！');}
-function mdOpenCenter(){mdPop('👑 最終BOSS','<div class="dq-msg" style="font-size:19px;min-height:4.5em"><span id="md-cmsg" style="white-space:pre-line"></span><span class="dq-cur">▼</span></div><div class="md-dt"><div>テーマ：'+MANDALA.theme+'</div><div style="color:#c0b090;font-size:14px">毎月の本業売上を入れて、35万円へのHPバーを出すのは次の段階で作ります。</div></div>');dqType(document.getElementById('md-cmsg'),'2027年中に、\n本業で月35万円を\n1回達成！！');}
+var MD_BOSS_T=350000;
+function mdBoss(ym){var m=mdData();m.revenue=m.revenue||{};var best=0,bk='';mdMonthsUpTo(ym).forEach(function(k){var v=mdNum(m.revenue[k])||0;if(v>best){best=v;bk=k;}});
+  return{best:best,bk:bk,cur:mdNum(m.revenue[ym]),rate:Math.min(1,best/MD_BOSS_T)};}
+function mdBossBar(b,big){var hp=Math.max(0,1-b.rate);
+  return '<div class="md-hp'+(big?' big':'')+'"><div style="width:'+Math.round(hp*100)+'%"></div></div>';}
+function mdSaveRev(){var v=mdNum(document.getElementById('md-rev').value),m=mdData(),ym=mdYM();m.revenue=m.revenue||{};
+  var before=mdBoss(ym).best;if(v===null)delete m.revenue[ym];else m.revenue[ym]=v;sv();renderMandala();
+  var b=mdBoss(ym);document.getElementById('md-ov').remove();mdOpenCenter(true);
+  if(b.best>=MD_BOSS_T&&before<MD_BOSS_T)showMsg('👑 最終BOSSを倒した！！ 月35万円達成！！');
+  else if(v!==null&&v>before)showMsg('⚔ 最終BOSSに'+(v-before).toLocaleString()+'のダメージ！');
+  else showMsg('💰 売上を保存しました');}
+function mdOpenCenter(noType){var ym=mdYM(),b=mdBoss(ym),mL=(+ym.slice(5))+'月',win=b.best>=MD_BOSS_T;
+  var body='<div class="dq-msg" style="font-size:19px;min-height:4.5em"><span id="md-cmsg" style="white-space:pre-line"></span><span class="dq-cur">▼</span></div>'
+   +'<div class="md-dt"><div>テーマ：'+MANDALA.theme+'</div>'
+   +'<div style="margin-top:6px;color:#f0c040">BOSSのHP'+(win?'　👑討伐！':'')+'</div>'+mdBossBar(b,true)
+   +'<div>'+mdYear(ym)+'年の最高：'+(b.best?b.best.toLocaleString()+'円（'+(+b.bk.slice(5))+'月）':'まだ入力がありません')+' / 35万円</div>'
+   +(win?'':'<div>あと '+(MD_BOSS_T-b.best).toLocaleString()+'円</div>')+'</div>'
+   +'<div class="md-in"><div class="md-inl">'+mL+'の本業の売上</div><div class="md-row"><input id="md-rev" type="number" inputmode="numeric" value="'+(b.cur===null?'':b.cur)+'" placeholder="0"><span>円</span></div>'
+   +'<button class="rb-done" style="margin-top:8px" onclick="mdSaveRev()">⚔ 保存してこうげき</button></div>';
+  mdPop('👑 最終BOSS',body);var t='2027年中に、\n本業で月35万円を\n1回達成！！';var e=document.getElementById('md-cmsg');if(noType)e.textContent=t;else dqType(e,t);}
 function _startDay(){checkMorningQuiz();checkReviewTime();if(isLocked())showMpAlert();}
 renderJobBadge();renderAvatar();
 function _afterAv(){if(IS_FIRST_OPEN)showStreak(_startDay);else _startDay();}
