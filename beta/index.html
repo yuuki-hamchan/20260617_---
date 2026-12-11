@@ -2466,17 +2466,29 @@ function mdCalc(cell,ym){
     var n=Object.keys(t).length;return{rate:n/r.target,txt:'今月読んだ本 '+n+'冊'+(n?'（'+Object.keys(t).join('／')+'）':'')};}
   if(r.k==='expenseMonth'){var days=mdMonthDays(ym),c=days.filter(function(k){var s=mdSub(k,'finance','expense');return s&&s._done;}).length;
     return{rate:days.length?c/days.length:0,txt:'今月の支出記録 '+c+' / '+days.length+'日'};}
-  if(r.k==='weekly'){var wk=mdWeekly(ym,r.w,r.need,r);if(r.sub)wk.txt+='<br><span style="font-size:13px;color:#c0b090">（クエストの「'+r.sub+'」にチェックした日を数えます）</span>';return wk;}
+  if(r.k==='weekly'){var wk=mdWeekly(ym,r.w,r.need,r);return wk;}
   if(r.k==='monthCount'){var mc=mdMonthDays(ym).filter(function(k){return mdSubDone(k,r.q,r.s);}).length;
-    return{rate:mc/r.target,txt:'今月 '+mc+' / '+r.target+r.u+'（毎月リセット）<br><span style="font-size:13px;color:#c0b090">（クエストの「'+r.sub+'」にチェックした日を数えます）</span>'};}
+    return{rate:mc/r.target,txt:'今月 '+mc+' / '+r.target+r.u+'（毎月リセット）'};}
   if(r.k==='yearCount'){var yc=0;mdMonthsUpTo(ym).forEach(function(m){mdMonthDays(m).forEach(function(k){if(mdSubDone(k,r.q,r.s))yc++;});});
-    return{rate:yc/r.target,txt:mdYear(ym)+'年の合計 '+yc+' / '+r.target+r.u+'<br><span style="font-size:13px;color:#c0b090">（クエストの「'+r.sub+'」にチェックした日を数えます）</span>'};}
+    return{rate:yc/r.target,txt:mdYear(ym)+'年の合計 '+yc+' / '+r.target+r.u+''};}
   if(r.k==='waistDrop'){var w=mdWaist(),b0=mdNum(base.waist)||(w.first&&w.first.v);
     if(!w.last||!b0)return{rate:0,txt:'腹囲の記録がまだありません'};
     var drop=Math.round((b0-w.last.v)*10)/10;
     return{rate:Math.max(0,drop)/r.target,txt:'基準 '+b0+'cm → 最新 '+w.last.v+'cm（'+(drop>=0?'−'+drop:'+'+(-drop))+'cm / 目標−'+r.target+'cm）'+(mdNum(base.waist)?'':'※基準は最初の記録。「⚙ 基準値」で変えられます')};}
   return{rate:null,txt:''};}
 // yellowOnly：オレンジにせず、目標に届いたら黄色だけ
+var MD_QN={publish:'📣 発信',seishin:'☯ 整心',work:'💼 仕事',play:'🏕 遊び'};
+function mdHowTo(r){
+  if(r.k==='noteStreak')return '「⚙ 基準値」に入れた日数から毎日+1されます。クエストのチェックは不要です（基準値が未入力のあいだは「📣 発信 → note」のチェックで数えます）';
+  if(r.k==='booksMonth')return '今日タブの「📖 読書」で本のタイトルを入れると数えられます';
+  if(r.k==='expenseMonth')return '今日タブの「💰 財務 → 支出記録」をタップすると数えられます';
+  if(r.k==='waistDrop')return '今日タブの「🏃 健康 → 腹囲」（日曜日）に入れると数えられます';
+  if(r.k==='weekly'){if(r.w==='exercise')return '今日タブの「⚔ 運動」でどれか1つ記録すると、その日が数えられます';
+    if(r.w==='measure')return '今日タブの「🏃 健康 → 体重・腹囲」（日曜日）を両方入れると、その週が数えられます';
+    if(r.w==='steps')return '今日タブの「🏃 健康 → 歩数」に8,000以上を入れると、その日が数えられます';
+    if(r.w==='nodrink')return '今日タブの「🚫 禁酒 → ✓ 禁酒する」を選ぶと、その日が数えられます';}
+  if(r.q)return '今日タブの「'+(MD_QN[r.q]||r.q)+' → '+r.sub+'」をタップすると数えられます';
+  return '';}
 function mdCol(cell,c){var col=mdColor(c.rate);return (cell[2]&&cell[2].yellowOnly&&col==='orange')?'none':col;}
 function mdColor(rate){return rate===null?'none':rate>=1?'yellow':rate>=0.5?'orange':'none';}
 // ---- 画面 ----
@@ -2543,7 +2555,7 @@ function mdOpenCell(ti,ci){var t=MANDALA.themes[ti],cell=t.c[ci],ym=mdYM(),c=mdC
       +'</div></div>';}
   mdPop(t.i+' '+t.n+' '+(ci+1),'<div class="dq-msg" style="font-size:18px">'+cell[0]+'</div>'
     +'<div class="md-dt"><div>種類：'+MD_TYPE[cell[1]]+'</div>'+(c.rate!==null?'<div>達成率：'+st+'　'+colTxt+'</div><div>'+c.txt+'</div>':'')
-    +(cell[1]==='soon'?'<div>新しいサブクエストを追加したあと、自動で色が付きます。</div>':'')+'</div>'+inp);}
+    +'</div>'+(cell[1]==='auto'?'<div class="md-in"><div class="md-inl">📝 記録する場所</div><div class="md-dt" style="margin-top:2px">'+mdHowTo(cell[2])+'</div></div>':'')+inp);}
 function mdStep(n){var e=document.getElementById('md-v');var v=(mdNum(e.value)||0)+n;e.value=Math.max(0,v);}
 function mdSaveVal(id,ti,ci){var e=document.getElementById('md-v'),v=mdNum(e.value),m=mdData(),ym=mdYM();
   m.vals[id]=m.vals[id]||{};if(v===null)delete m.vals[id][ym];else m.vals[id][ym]=v;sv();renderMandala();mdOpenCell(ti,ci);showMsg('✏ 保存しました！');}
