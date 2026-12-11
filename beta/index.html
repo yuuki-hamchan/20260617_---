@@ -789,12 +789,16 @@ function dk(d){
   return y+'-'+m+'-'+day;
 }
 function clamp(v){return Math.min(100,Math.max(0,Math.round(v)));}
+var MSG_DEFAULT='冒険者hamちゃん！今日も習慣クエストを積み上げよう！';
+// 画面を切り替えたら、下のメッセージをいつもの一言に戻す
+function resetMsg(){var el=document.getElementById('msg-txt');if(!el)return;if(msgT)clearInterval(msgT);el.textContent=MSG_DEFAULT;}
 function showMsg(t){
   const el=document.getElementById('msg-txt');el.textContent='';let i=0;
   if(msgT)clearInterval(msgT);
   msgT=setInterval(()=>{if(i<t.length)el.textContent+=t[i++];else clearInterval(msgT);},50);
 }
 function sw(t){
+  resetMsg();
   document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.mtb').forEach(b=>b.classList.remove('active'));
   document.getElementById('s-'+t).classList.add('active');
@@ -2501,7 +2505,8 @@ function mdThemeCount(t,ym){var y=0,o=0;t.c.forEach(function(cell){var col=mdCol
 var MD_POS=[0,1,2,3,5,6,7,8];// 3×3の中心(4)以外に1〜8を並べる
 function renderMandala(){
   var el=document.getElementById('mandala-area');if(!el)return;
-  var ym=mdYM(),view=window._mdView||'top',h='';
+  var ym=mdYM(),view=(window._mdView===undefined||window._mdView===null||window._mdView==='')?'top':window._mdView,h='';
+  if(window._mdLastView!==undefined&&String(window._mdLastView)!==String(view))resetMsg();window._mdLastView=view;
   h+='<div class="panel"><div class="ptl">🗺 マンダラ '+MANDALA.year+'</div>'
     +'<div class="md-theme">'+MANDALA.theme+'</div>'
     +'<div class="md-nav"><button onclick="mdMove(-1)">◀</button><span>'+ym.replace('-','年')+'月</span><button onclick="mdMove(1)"'+(ym>=TDK.slice(0,7)?' disabled':'')+'>▶</button></div>';
@@ -2603,7 +2608,7 @@ const _h=new Date().getHours();
 if(_h>=REVIEW_HOUR&&!D.reviewDone[TDK]){
   showMsg('21時を過ぎています。振り返りタイムを自動起動します...');
 }else{
-  showMsg('冒険者hamちゃん！今日も習慣クエストを積み上げよう！');
+  showMsg(MSG_DEFAULT);
 }
 </script>
 </body>
