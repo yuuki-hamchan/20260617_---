@@ -42,6 +42,8 @@ b.y{color:#f0c040}b.o{color:#e07020}
 .md-hp>div{height:100%;background:linear-gradient(90deg,#e04040,#ff8060)}
 .md-hp.big{width:100%;height:14px;margin:4px 0}
 .md-center.md-yellow .md-tn{color:#2a1a00}
+.md-ctr{white-space:pre-line;font-size:12px;line-height:1.35;word-break:keep-all}
+@media(max-width:360px){.md-ctr{font-size:10px;letter-spacing:-.5px}}
 .md-in{margin-top:10px;border-top:1px solid #4a3a6a;padding-top:8px}
 .md-inl{font-size:15px;color:#f0c040;margin:4px 0}
 .md-row{display:flex;align-items:center;gap:8px}
@@ -2513,7 +2515,7 @@ function renderMandala(){
   if(view==='top'){
     var cells=[];MANDALA.themes.forEach(function(t,ti){var n=mdThemeCount(t,ym);
       cells[MD_POS[ti]]='<button class="md-c md-th" onclick="window._mdView='+ti+';renderMandala()"><span class="md-ic">'+t.i+'</span><span class="md-tn">'+t.n+'</span><span class="md-cnt"><b class="y">■</b>'+n.y+' <b class="o">■</b>'+n.o+' /8</span></button>';});
-    var bb=mdBoss(ym);cells[4]='<button class="md-c md-center'+(bb.best>=MD_BOSS_T?' md-yellow':'')+'" onclick="mdOpenCenter()"><span class="md-ic">👑</span><span class="md-tn" style="white-space:pre-line;font-size:12px;line-height:1.35">'+MANDALA.centerShort+'</span>'+mdBossBar(bb)+'</button>';
+    var bb=mdBoss(ym);cells[4]='<button class="md-c md-center'+(bb.best>=MD_BOSS_T?' md-yellow':'')+'" onclick="mdOpenCenter()"><span class="md-ic">👑</span><span class="md-tn md-ctr">'+MANDALA.centerShort+'</span>'+mdBossBar(bb)+'</button>';
     h+='<div class="md-grid">'+cells.join('')+'</div>'
       +'<div class="md-legend"><b class="y">■</b>達成（100%）　<b class="o">■</b>もう一歩（50%以上）</div>'
       +'<button class="rbtn" style="width:100%;margin:8px 0 0" onclick="window._mdView=\'all\';renderMandala()">🔲 全体（9×9）を見る</button>'
@@ -2595,7 +2597,9 @@ function mdOpenCenter(noType){var ym=mdYM(),b=mdBoss(ym),mL=(+ym.slice(5))+'月'
    +(win?'':'<div>あと '+(MD_BOSS_T-b.best).toLocaleString()+'円</div>')+'</div>'
    +'<div class="md-in"><div class="md-inl">'+mL+'の本業の売上</div><div class="md-row"><input id="md-rev" type="number" inputmode="numeric" value="'+(b.cur===null?'':b.cur)+'" placeholder="0"><span>円</span></div>'
    +'<button class="rb-done" style="margin-top:8px" onclick="mdSaveRev()">⚔ 保存してこうげき</button></div>';
-  mdPop('👑 最終BOSS',body);var t='2027年中に、\n本業で月35万円を\n1回達成！！';var e=document.getElementById('md-cmsg');if(noType)e.textContent=t;else dqType(e,t);}
+  mdPop('👑 最終BOSS',body);var t='2027年中に、\n本業で月35万円を\n1回達成！！';var e=document.getElementById('md-cmsg');if(noType)e.textContent=t;else{dqType(e,t);
+    // 途中で止まっても全文を出す（タップ・一定時間後）
+    var full=function(){clearInterval(window._dqT);if(document.body.contains(e))e.textContent=t;};e.parentNode.onclick=full;setTimeout(full,Array.from(t).length*35+400);}}
 function _startDay(){checkMorningQuiz();checkReviewTime();if(isLocked())showMpAlert();}
 renderJobBadge();renderAvatar();
 function _afterAv(){if(IS_FIRST_OPEN)showStreak(_startDay);else _startDay();}
