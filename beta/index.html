@@ -17,6 +17,27 @@ body{background:#0a0518;display:flex;justify-content:center;padding:12px;min-hei
 .tb{flex:1;padding:8px 1px;background:#0d0520;border:none;color:#6a5a4a;font-family:'DotGothic16',monospace;font-size:15px;cursor:pointer;border-right:1px solid #4a3a6a}
 .tb:last-child{border-right:none}
 .tb.active{background:#2a1a3e;color:#f0c040}
+.md-theme{text-align:center;color:#f0e6c8;font-size:15px;margin:2px 0 6px}
+.md-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:8px;color:#f0c040;font-size:16px}
+.md-nav button{background:#1a0a2e;border:1px solid #8b6914;color:#f0c040;font-family:inherit;font-size:15px;padding:4px 12px;cursor:pointer}
+.md-nav button:disabled{opacity:.3}
+.md-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.md-c{position:relative;min-height:96px;background:#0a0a2a;border:1px solid #4a3a6a;color:#f0e6c8;font-family:inherit;font-size:11px;line-height:1.35;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;min-width:0}
+.md-c .md-no{position:absolute;top:2px;left:4px;font-size:11px;color:#c0b090}
+.md-c .md-t{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;margin-top:10px;word-break:break-all}
+.md-c.md-yellow{background:#f0c040;color:#2a1a00;border-color:#fff2a0}.md-c.md-yellow .md-no{color:#5a3a00}
+.md-c.md-orange{background:#d06a10;color:#fff;border-color:#f0a050}.md-c.md-orange .md-no{color:#ffe0c0}
+.md-th{background:#2a1a3e;border:2px solid #8b6914}
+.md-mid{cursor:default}
+.md-center{background:#3a1010;border:2px solid #f0c040}
+.md-ic{font-size:24px;line-height:1.1}.md-tn{font-size:13px;color:#f0c040;margin-top:3px}
+.md-cnt{font-size:12px;margin-top:4px;color:#f0e6c8}
+b.y{color:#f0c040}b.o{color:#e07020}
+.md-legend{font-size:13px;color:#c0b090;margin-top:6px;text-align:center}
+.md-all{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.md-blk{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
+.md-c.md-s{min-height:0;aspect-ratio:1;padding:0;font-size:12px;border-width:1px}
+.md-dt{font-size:15px;color:#f0e6c8;line-height:1.7;margin-top:8px}
 .scr{display:none}.scr.active{display:block}
 .panel{background:#0d0520;border:2px solid #8b6914;padding:7px;margin-bottom:7px}
 .ptl{color:#f0c040;font-size:15px;letter-spacing:1px;margin-bottom:5px;border-bottom:1px solid #4a3a6a;padding-bottom:3px}
@@ -321,10 +342,11 @@ body{background:#0a0518;display:flex;justify-content:center;padding:12px;min-hei
 <div class="ttl" style="position:relative"><span class="ttl-star">★ </span>冒険者 hamちゃん の冒険記録<span class="ttl-star"> ★</span><span style="position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:14px;color:#e06060;border:1px solid #e06060;padding:0 3px">β</span><button id="bk-btn" onclick="openBackup()" title="バックアップ" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:20px;cursor:pointer;padding:2px 4px;line-height:1">💾<span id="bk-dot" style="display:none;position:absolute;top:0;right:0;width:7px;height:7px;border-radius:50%;background:#e0a040"></span></button></div>
 <input type="file" id="bk-file" style="display:none" onchange="importData(this.files[0]);this.value=''">
 <div class="tabs">
-  <button class="tb active" onclick="sw('today')">今日</button>
-  <button class="tb" onclick="sw('calendar')">記録</button>
-  <button class="tb" onclick="sw('goals')">目標</button>
-  <button class="tb" onclick="sw('boss')">BOSS</button>
+  <button class="tb mtb active" onclick="sw('today')">今日</button>
+  <button class="tb mtb" onclick="sw('calendar')">記録</button>
+  <button class="tb mtb" onclick="sw('goals')">目標</button>
+  <button class="tb mtb" onclick="sw('boss')">BOSS</button>
+  <button class="tb mtb" onclick="sw('mandala')">マンダラ</button>
 </div>
 
 <!-- 今日 -->
@@ -450,6 +472,9 @@ body{background:#0a0518;display:flex;justify-content:center;padding:12px;min-hei
     </div>
   </div>
 </div>
+
+<!-- マンダラ -->
+<div id="s-mandala" class="scr"><div id="mandala-area"></div></div>
 
 <div class="msg-box"><span id="msg-txt"></span><span class="cur"></span></div>
 </div></div>
@@ -745,10 +770,11 @@ function showMsg(t){
 }
 function sw(t){
   document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.mtb').forEach(b=>b.classList.remove('active'));
   document.getElementById('s-'+t).classList.add('active');
-  const idx={today:0,calendar:1,goals:2,boss:3}[t];
-  document.querySelectorAll('.tb')[idx].classList.add('active');
+  const idx={today:0,calendar:1,goals:2,boss:3,mandala:4}[t];
+  document.querySelectorAll('.mtb')[idx].classList.add('active');
+  if(t==='mandala')renderMandala();
   if(t==='calendar'){renderCal();renderAbsStats();renderExerciseStats();}
   if(t==='goals')renderGoalInputs();
   if(t==='boss'){setTimeout(()=>switchBossTab(D.bosses&&D.bosses.some(b=>b.name)?'view':'set'),50);}
@@ -2264,6 +2290,190 @@ function introTap(e){
   if(w.p>=INTRO_PAGES.length-1){introEnd();return;}
   w.p++;renderIntro();
 }
+// ===== マンダラ（2027）=====
+// type: auto=今ある記録から自動 / soon=サブクエスト追加後に自動 / num=数字入力 / done=完了チェック
+var MANDALA={year:2027,theme:'稼いで、整えて、楽しむ2027',center:'2027年中に、本業で月35万円を1回達成する',centerShort:'本業で\n月35万円',
+ themes:[
+ {n:'コンサル案件',i:'💼',c:[
+  ['作業時間を10〜15時間→5時間以内に短縮する（テンプレート化・AI活用）','done'],
+  ['料金メニューと作業範囲・修正回数を明文化する','done'],
+  ['次の新規案件は3万円で見積もる実験を1回やる','done'],
+  ['納品時に改善ポイントを1つ添える','num'],
+  ['実績・事例として1件言語化する','done'],
+  ['データ更新・相談の月額サポートを1件取る','num'],
+  ['新規のデータ案件を年6件取る','num'],
+  ['データ作成先から研修・相談の打診を1件受ける','num']]},
+ {n:'AI研修・講師',i:'🎤',c:[
+  ['無料お試し研修（30分）を年3回開催する','num'],
+  ['台本・スライドを完成版にする（デモ画面込み）','done'],
+  ['現場デモ事例を3本用意する（記録作成、シフト、文章作成など）','num'],
+  ['アンケートで満足度を取る。推薦の言葉を1件もらう','done'],
+  ['有料メニューを作る（60分研修2万円〜）','done'],
+  ['有料研修を年6回開催する','num'],
+  ['研修先から相談・顧問の打診を1件受ける','num'],
+  ['料金を上げた案件（3万円）を1件取る','num']]},
+ {n:'発信',i:'📣',c:[
+  ['毎日投稿を継続し、1,000日連続を達成する','auto',{k:'noteStreak',target:1000}],
+  ['有料記事を年6本出す','num'],
+  ['有料記事の売上で月1万円を1回達成する','num'],
+  ['プロフィールを整えて、オンラインAI相談の窓口を置く','done'],
+  ['オンラインAI相談を年3件受ける','num'],
+  ['「介護×AI」テーマの記事を週1本書く','soon'],
+  ['フォロワー1,500人に到達する','num'],
+  ['読者アンケートを1回やって、読者層を把握する','done']]},
+ {n:'営業・紹介',i:'🤝',c:[
+  ['地域の集まりに年12回以上顔を出す（福祉系周回・商工会・2グループ合計）','soon'],
+  ['サービス一覧の名刺・チラシを作る','done'],
+  ['集まりでAI活用の小ネタ発表を1回する','done'],
+  ['地域で無料AI相談会を1回開く','done'],
+  ['知り合い10人に「こういう仕事をしてる」と明示的に伝える','num'],
+  ['紹介経由の相談を年3件受ける','num'],
+  ['商工会の会員事業所へAI活用の提案を1件出す','num'],
+  ['お世話になった人に近況報告を年2回送る','num']]},
+ {n:'学び・AI活用',i:'📚',c:[
+  ['新しいAIツールを月1つ試して、使えるか判定する','num'],
+  ['介護現場向けプロンプト集を作る（研修教材にもなる）','done'],
+  ['習慣冒険記にマンダラ連動を実装する（クロちゃんと）','done'],
+  ['自分の定型作業をAIで自動化する仕組みを1件作る','done'],
+  ['AI活用事例をnoteに月2本書く','num'],
+  ['AI・DX系の勉強会やオンライン講座に年4回参加する','num'],
+  ['仕事関連の本を月1冊読む','auto',{k:'booksMonth',target:1}],
+  ['学んだことを研修スライドに反映して年2回更新する','num']]},
+ {n:'お金',i:'💰',c:[
+  ['貯金50万円に到達する','num'],
+  ['先取り貯金を毎月実行する','num'],
+  ['レシート記録を継続する（記録クエスト）','auto',{k:'expenseMonth'}],
+  ['月の支出を毎月レビューする（年12回）','num'],
+  ['コンビニ酒を焼酎割りに切り替えて、酒代を半分以下にする','num'],
+  ['事業と個人の支払いを分けて管理する','done'],
+  ['固定費を年1回見直す','done'],
+  ['青色申告の準備を整える（複式簿記の帳簿を毎月締める）','num']]},
+ {n:'体・時間',i:'⚔',c:[
+  ['訓練チェックを週5日以上入れる','auto',{k:'weekly',w:'exercise',need:5}],
+  ['体重・腹囲を週1回計測して記録する','auto',{k:'weekly',w:'measure',need:1}],
+  ['腹囲−5cmを達成し、年末まで維持する','auto',{k:'waistDrop',target:5}],
+  ['腹筋のラインが見える体を写真で確認し、維持する','done'],
+  ['1日8,000歩以上を週5日達成する','auto',{k:'weekly',w:'steps',need:5}],
+  ['休肝日を週3日作る','auto',{k:'weekly',w:'nodrink',need:3}],
+  ['夜勤明けの睡眠ルールを守る（起床時刻を前日に決める）','soon'],
+  ['週の予定をカレンダーで時間ブロックし、週1回見直す','soon']]},
+ {n:'遊びと暮らし',i:'🏕',c:[
+  ['キャンプに2か月に1回行く（年6回）','soon'],
+  ['W650でツーリングに月1回出る','soon'],
+  ['自転車ライドを月2回する','soon'],
+  ['観葉植物を枯らさず育てる','soon'],
+  ['自炊を週3日以上する','soon'],
+  ['MBリスナー・note仲間と会う機会を年4回作る','num'],
+  ['新しい体験を年3つする','num'],
+  ['何もしない休日を月2日確保する','soon']]}
+ ]};
+var MD_TYPE={auto:'自動',soon:'自動（準備中）',num:'数字入力（次の段階）',done:'完了チェック（次の段階）'};
+function mdData(){if(!D.mandala)D.mandala={base:{},vals:{},done:{}};return D.mandala;}
+function mdPad(n){return (n<10?'0':'')+n;}
+function mdKey(d){return d.getFullYear()+'-'+mdPad(d.getMonth()+1)+'-'+mdPad(d.getDate());}
+function mdParse(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
+function mdAdd(k,n){var d=mdParse(k);d.setDate(d.getDate()+n);return mdKey(d);}
+function mdSub(day,q,s){var r=D.subRec[day];return r&&r[q]&&r[q][s];}
+function mdQDone(day,q){var r=D.subRec[day]&&D.subRec[day][q];return !!(r&&Object.values(r).some(function(x){return x&&x._done;}));}
+function mdNum(v){var n=parseFloat(v);return isNaN(n)?null:n;}
+// その日に条件を満たしたか
+function mdDayHit(w,day){
+  if(w==='exercise')return mdQDone(day,'exercise');
+  if(w==='steps'){var s=mdSub(day,'health','steps');return !!(s&&mdNum(s.steps)>=8000);}
+  if(w==='nodrink')return D.nodrink&&D.nodrink[day]==='yes';
+  return false;}
+// 月の週：月曜日がその月にある週（月曜はじまり）
+function mdWeeks(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7),d=new Date(y,m-1,1),res=[];
+  while(d.getDay()!==1)d.setDate(d.getDate()+1);
+  while(d.getMonth()===m-1){var k=mdKey(d);if(k<=TDK)res.push(k);d.setDate(d.getDate()+7);}return res;}
+function mdWeekly(ym,w,need){var weeks=mdWeeks(ym),hit=0,den=0,cur=null;
+  weeks.forEach(function(mon){var c=0,measure={kg:0,cm:0};
+    for(var i=0;i<7;i++){var day=mdAdd(mon,i);if(day>TDK)break;
+      if(w==='measure'){var a=mdSub(day,'health','weight'),b=mdSub(day,'health','waist');if(a&&mdNum(a.kg))measure.kg=1;if(b&&mdNum(b.cm))measure.cm=1;}
+      else if(mdDayHit(w,day))c++;}
+    if(w==='measure')c=(measure.kg&&measure.cm)?1:0;
+    var ended=mdAdd(mon,6)<TDK,ok=c>=need;
+    if(ended||ok){den++;if(ok)hit++;}
+    if(!ended)cur={c:c,need:need};});
+  var rate=den?hit/den:(cur?cur.c/need:0);
+  var txt='達成した週 '+hit+' / '+den+'週'+(cur?'（今週 '+cur.c+'/'+need+(w==='measure'?'回':'日')+'）':'');
+  return{rate:rate,txt:txt};}
+function mdMonthDays(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7),n=new Date(y,m,0).getDate(),res=[];
+  for(var i=1;i<=n;i++){var k=ym+'-'+mdPad(i);if(k<=TDK)res.push(k);}return res;}
+function mdNoteStreak(){var day=TDK,n=0;var done=function(k){var s=mdSub(k,'publish','note');return !!(s&&s._done);};
+  if(!done(day))day=mdAdd(day,-1);
+  while(done(day)){n++;day=mdAdd(day,-1);}return n;}
+function mdWaist(){var ks=Object.keys(D.subRec).sort(),first=null,last=null;
+  ks.forEach(function(k){if(k>TDK)return;var s=mdSub(k,'health','waist');var v=s&&mdNum(s.cm);if(v){if(first===null)first={k:k,v:v};last={k:k,v:v};}});
+  return{first:first,last:last};}
+// マスの達成率と説明
+function mdCalc(cell,ym){
+  var r=cell[2];if(cell[1]!=='auto')return{rate:null,txt:MD_TYPE[cell[1]]};
+  var base=mdData().base;
+  if(r.k==='noteStreak'){var s=mdNoteStreak(),b=mdNum(base.noteStreak)||0;var v=s+b;
+    return{rate:v/r.target,txt:'連続 '+v+' / '+r.target+'日'+(b?'':'（アプリの記録だけで計算中。基準の日数は次の段階で入力）')};}
+  if(r.k==='booksMonth'){var t={};mdMonthDays(ym).forEach(function(k){readDay(k).books.forEach(function(x){if(x.title)t[x.title]=1;});});
+    var n=Object.keys(t).length;return{rate:n/r.target,txt:'今月読んだ本 '+n+'冊'+(n?'（'+Object.keys(t).join('／')+'）':'')};}
+  if(r.k==='expenseMonth'){var days=mdMonthDays(ym),c=days.filter(function(k){var s=mdSub(k,'finance','expense');return s&&s._done;}).length;
+    return{rate:days.length?c/days.length:0,txt:'今月の支出記録 '+c+' / '+days.length+'日'};}
+  if(r.k==='weekly')return mdWeekly(ym,r.w,r.need);
+  if(r.k==='waistDrop'){var w=mdWaist(),b0=mdNum(base.waist)||(w.first&&w.first.v);
+    if(!w.last||!b0)return{rate:0,txt:'腹囲の記録がまだありません'};
+    var drop=Math.round((b0-w.last.v)*10)/10;
+    return{rate:Math.max(0,drop)/r.target,txt:'基準 '+b0+'cm → 最新 '+w.last.v+'cm（'+(drop>=0?'−'+drop:'+'+(-drop))+'cm / 目標−'+r.target+'cm）'+(mdNum(base.waist)?'':'※基準は最初の記録。次の段階で入力できます')};}
+  return{rate:null,txt:''};}
+function mdColor(rate){return rate===null?'none':rate>=1?'yellow':rate>=0.5?'orange':'none';}
+// ---- 画面 ----
+function mdYM(){return window._mdYM||TDK.slice(0,7);}
+function mdMove(n){var y=+mdYM().slice(0,4),m=+mdYM().slice(5,7)+n;if(m<1){m=12;y--;}if(m>12){m=1;y++;}var ym=y+'-'+mdPad(m);if(ym>TDK.slice(0,7))return;window._mdYM=ym;renderMandala();}
+function mdCellHTML(cell,ti,ci,ym,small){var c=mdCalc(cell,ym),col=mdColor(c.rate);
+  return '<button class="md-c md-'+col+(small?' md-s':'')+'" onclick="mdOpenCell('+ti+','+ci+')">'
+    +(small?'':'<span class="md-no">'+(ci+1)+(cell[1]==='auto'?' ⚡':cell[1]==='soon'?' ⏳':'')+'</span><span class="md-t">'+cell[0]+'</span>')+'</button>';}
+function mdThemeCount(t,ym){var y=0,o=0;t.c.forEach(function(cell){var col=mdColor(mdCalc(cell,ym).rate);if(col==='yellow')y++;else if(col==='orange')o++;});return{y:y,o:o};}
+var MD_POS=[0,1,2,3,5,6,7,8];// 3×3の中心(4)以外に1〜8を並べる
+function renderMandala(){
+  var el=document.getElementById('mandala-area');if(!el)return;
+  var ym=mdYM(),view=window._mdView||'top',h='';
+  h+='<div class="panel"><div class="ptl">🗺 マンダラ '+MANDALA.year+'</div>'
+    +'<div class="md-theme">'+MANDALA.theme+'</div>'
+    +'<div class="md-nav"><button onclick="mdMove(-1)">◀</button><span>'+ym.replace('-','年')+'月</span><button onclick="mdMove(1)"'+(ym>=TDK.slice(0,7)?' disabled':'')+'>▶</button></div>';
+  if(view==='top'){
+    var cells=[];MANDALA.themes.forEach(function(t,ti){var n=mdThemeCount(t,ym);
+      cells[MD_POS[ti]]='<button class="md-c md-th" onclick="window._mdView='+ti+';renderMandala()"><span class="md-ic">'+t.i+'</span><span class="md-tn">'+t.n+'</span><span class="md-cnt"><b class="y">■</b>'+n.y+' <b class="o">■</b>'+n.o+' /8</span></button>';});
+    cells[4]='<button class="md-c md-center" onclick="mdOpenCenter()"><span class="md-ic">👑</span><span class="md-tn" style="white-space:pre-line">'+MANDALA.centerShort+'</span></button>';
+    h+='<div class="md-grid">'+cells.join('')+'</div>'
+      +'<div class="md-legend"><b class="y">■</b>達成（100%）　<b class="o">■</b>もう一歩（50%以上）</div>'
+      +'<button class="rbtn" style="width:100%;margin:8px 0 0" onclick="window._mdView=\'all\';renderMandala()">🔲 全体（9×9）を見る</button>';
+  }else if(view==='all'){
+    h+='<div class="md-all">';
+    for(var R=0;R<3;R++)for(var C=0;C<3;C++){var pos=R*3+C;h+='<div class="md-blk">';
+      if(pos===4){for(var k=0;k<9;k++){var ti=MD_POS.indexOf(k);h+=k===4?'<button class="md-c md-s md-center" onclick="mdOpenCenter()">👑</button>':'<button class="md-c md-s md-th" onclick="window._mdView='+ti+';renderMandala()">'+MANDALA.themes[ti].i+'</button>';}}
+      else{var ti2=MD_POS.indexOf(pos),t=MANDALA.themes[ti2];for(var k2=0;k2<9;k2++){if(k2===4)h+='<button class="md-c md-s md-th" onclick="window._mdView='+ti2+';renderMandala()">'+t.i+'</button>';else{var ci=MD_POS.indexOf(k2);h+=mdCellHTML(t.c[ci],ti2,ci,ym,true);}}}
+      h+='</div>';}
+    h+='</div><div class="md-legend"><b class="y">■</b>達成　<b class="o">■</b>もう一歩　マスを押すとくわしく見られます</div>'
+      +'<button class="rbtn" style="width:100%;margin:8px 0 0" onclick="window._mdView=\'top\';renderMandala()">◀ もどる</button>';
+  }else{
+    var ti3=+view,t3=MANDALA.themes[ti3],cs=[];
+    t3.c.forEach(function(cell,ci){cs[MD_POS[ci]]=mdCellHTML(cell,ti3,ci,ym,false);});
+    cs[4]='<div class="md-c md-th md-mid"><span class="md-ic">'+t3.i+'</span><span class="md-tn">'+t3.n+'</span></div>';
+    h+='<div class="md-grid">'+cs.join('')+'</div>'
+      +'<div class="md-legend">⚡自動　⏳自動（準備中）　印なし＝入力（次の段階）</div>'
+      +'<div style="display:flex;gap:6px;margin-top:8px">'
+      +'<button class="rbtn" style="flex:1;margin:0" onclick="window._mdView=('+ti3+'+7)%8;renderMandala()">◀ 前</button>'
+      +'<button class="rbtn" style="flex:1;margin:0" onclick="window._mdView=\'top\';renderMandala()">全体へ</button>'
+      +'<button class="rbtn" style="flex:1;margin:0" onclick="window._mdView=('+ti3+'+1)%8;renderMandala()">次 ▶</button></div>';
+  }
+  h+='</div>';el.innerHTML=h;}
+function mdPop(title,body){var h='<div class="overlay" id="md-ov" onclick="if(event.target===this)this.remove()"><div class="popup dq"><div class="pop-ttl">'+title+'</div>'+body
+  +'<button class="rbtn cl" style="width:100%;margin:10px 0 0;font-size:16px;padding:12px" onclick="document.getElementById(\'md-ov\').remove()">とじる</button></div></div>';
+  var o=document.getElementById('md-ov');if(o)o.remove();document.getElementById('overlay-area').insertAdjacentHTML('beforeend',h);}
+function mdOpenCell(ti,ci){var t=MANDALA.themes[ti],cell=t.c[ci],c=mdCalc(cell,mdYM()),col=mdColor(c.rate);
+  var st=c.rate===null?'—':Math.round(c.rate*100)+'%';
+  var colTxt={yellow:'<b class="y">■</b> 達成',orange:'<b class="o">■</b> もう一歩',none:'□ まだ'}[col];
+  mdPop(t.i+' '+t.n+' '+(ci+1),'<div class="dq-msg" style="font-size:18px">'+cell[0]+'</div>'
+    +'<div class="md-dt"><div>種類：'+MD_TYPE[cell[1]]+'</div>'+(c.rate!==null?'<div>達成率：'+st+'　'+colTxt+'</div><div>'+c.txt+'</div>':'')
+    +(cell[1]==='soon'?'<div>新しいサブクエストを追加したあと、自動で色が付きます。</div>':'')+'</div>');}
+function mdOpenCenter(){mdPop('👑 最終BOSS','<div class="dq-msg" style="font-size:18px">'+MANDALA.center+'</div><div class="md-dt"><div>テーマ：'+MANDALA.theme+'</div><div>毎月の本業売上を入れて、35万円へのHPバーを出すのは次の段階で作ります。</div></div>');}
 function _startDay(){checkMorningQuiz();checkReviewTime();if(isLocked())showMpAlert();}
 renderJobBadge();renderAvatar();
 function _afterAv(){if(IS_FIRST_OPEN)showStreak(_startDay);else _startDay();}
