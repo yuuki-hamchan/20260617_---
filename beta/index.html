@@ -2292,7 +2292,7 @@ function introTap(e){
 }
 // ===== マンダラ（2027）=====
 // type: auto=今ある記録から自動 / soon=サブクエスト追加後に自動 / num=数字入力 / done=完了チェック
-var MANDALA={year:2027,theme:'稼いで、整えて、楽しむ2027',center:'2027年中に、本業で月35万円を1回達成する',centerShort:'本業で\n月35万円',
+var MANDALA={year:2027,theme:'稼いで、整えて、楽しむ2027',center:'2027年中に、本業で月35万円を1回達成！！',centerShort:'2027年中に\n本業で月35万\n1回達成！！',
  themes:[
  {n:'コンサル案件',i:'💼',c:[
   ['作業時間を10〜15時間→5時間以内に短縮する（テンプレート化・AI活用）','done'],
@@ -2440,7 +2440,7 @@ function renderMandala(){
   if(view==='top'){
     var cells=[];MANDALA.themes.forEach(function(t,ti){var n=mdThemeCount(t,ym);
       cells[MD_POS[ti]]='<button class="md-c md-th" onclick="window._mdView='+ti+';renderMandala()"><span class="md-ic">'+t.i+'</span><span class="md-tn">'+t.n+'</span><span class="md-cnt"><b class="y">■</b>'+n.y+' <b class="o">■</b>'+n.o+' /8</span></button>';});
-    cells[4]='<button class="md-c md-center" onclick="mdOpenCenter()"><span class="md-ic">👑</span><span class="md-tn" style="white-space:pre-line">'+MANDALA.centerShort+'</span></button>';
+    cells[4]='<button class="md-c md-center" onclick="mdOpenCenter()"><span class="md-ic">👑</span><span class="md-tn" style="white-space:pre-line;font-size:12px;line-height:1.35">'+MANDALA.centerShort+'</span></button>';
     h+='<div class="md-grid">'+cells.join('')+'</div>'
       +'<div class="md-legend"><b class="y">■</b>達成（100%）　<b class="o">■</b>もう一歩（50%以上）</div>'
       +'<button class="rbtn" style="width:100%;margin:8px 0 0" onclick="window._mdView=\'all\';renderMandala()">🔲 全体（9×9）を見る</button>';
@@ -2473,7 +2473,7 @@ function mdOpenCell(ti,ci){var t=MANDALA.themes[ti],cell=t.c[ci],c=mdCalc(cell,m
   mdPop(t.i+' '+t.n+' '+(ci+1),'<div class="dq-msg" style="font-size:18px">'+cell[0]+'</div>'
     +'<div class="md-dt"><div>種類：'+MD_TYPE[cell[1]]+'</div>'+(c.rate!==null?'<div>達成率：'+st+'　'+colTxt+'</div><div>'+c.txt+'</div>':'')
     +(cell[1]==='soon'?'<div>新しいサブクエストを追加したあと、自動で色が付きます。</div>':'')+'</div>');}
-function mdOpenCenter(){mdPop('👑 最終BOSS','<div class="dq-msg" style="font-size:18px">'+MANDALA.center+'</div><div class="md-dt"><div>テーマ：'+MANDALA.theme+'</div><div>毎月の本業売上を入れて、35万円へのHPバーを出すのは次の段階で作ります。</div></div>');}
+function mdOpenCenter(){mdPop('👑 最終BOSS','<div class="dq-msg" style="font-size:19px;min-height:4.5em"><span id="md-cmsg" style="white-space:pre-line"></span><span class="dq-cur">▼</span></div><div class="md-dt"><div>テーマ：'+MANDALA.theme+'</div><div style="color:#c0b090;font-size:14px">毎月の本業売上を入れて、35万円へのHPバーを出すのは次の段階で作ります。</div></div>');dqType(document.getElementById('md-cmsg'),'2027年中に、\n本業で月35万円を\n1回達成！！');}
 function _startDay(){checkMorningQuiz();checkReviewTime();if(isLocked())showMpAlert();}
 renderJobBadge();renderAvatar();
 function _afterAv(){if(IS_FIRST_OPEN)showStreak(_startDay);else _startDay();}
