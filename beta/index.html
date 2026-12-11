@@ -2321,7 +2321,7 @@ var MANDALA={year:2027,theme:'稼いで、整えて、楽しむ2027',center:'202
   ['研修先から相談・顧問の打診を1件受ける','num',{m:'count',t:1,u:'件'}],
   ['料金を上げた案件（3万円）を1件取る','num',{m:'count',t:1,u:'件'}]]},
  {n:'発信',i:'📣',c:[
-  ['毎日投稿を継続し、1,000日連続を達成する','auto',{k:'noteStreak',target:1000}],
+  ['毎日投稿を継続し、1,000日連続を達成する','auto',{k:'noteStreak',target:1000,yellowOnly:true}],
   ['有料記事を年6本出す','num',{m:'count',t:6,u:'本'}],
   ['有料記事の売上で月1万円を1回達成する','num',{m:'maxMonth',t:10000,u:'円',l:'その月の有料記事の売上'}],
   ['プロフィールを整えて、オンラインAI相談の窓口を置く','done'],
@@ -2452,14 +2452,16 @@ function mdCalc(cell,ym){
     var drop=Math.round((b0-w.last.v)*10)/10;
     return{rate:Math.max(0,drop)/r.target,txt:'基準 '+b0+'cm → 最新 '+w.last.v+'cm（'+(drop>=0?'−'+drop:'+'+(-drop))+'cm / 目標−'+r.target+'cm）'+(mdNum(base.waist)?'':'※基準は最初の記録。「⚙ 基準値」で変えられます')};}
   return{rate:null,txt:''};}
+// yellowOnly：オレンジにせず、目標に届いたら黄色だけ
+function mdCol(cell,c){var col=mdColor(c.rate);return (cell[2]&&cell[2].yellowOnly&&col==='orange')?'none':col;}
 function mdColor(rate){return rate===null?'none':rate>=1?'yellow':rate>=0.5?'orange':'none';}
 // ---- 画面 ----
 function mdYM(){return window._mdYM||TDK.slice(0,7);}
 function mdMove(n){var y=+mdYM().slice(0,4),m=+mdYM().slice(5,7)+n;if(m<1){m=12;y--;}if(m>12){m=1;y++;}var ym=y+'-'+mdPad(m);if(ym>TDK.slice(0,7))return;window._mdYM=ym;renderMandala();}
-function mdCellHTML(cell,ti,ci,ym,small){var c=mdCalc(cell,ym),col=mdColor(c.rate);
+function mdCellHTML(cell,ti,ci,ym,small){var c=mdCalc(cell,ym),col=mdCol(cell,c);
   return '<button class="md-c md-'+col+(small?' md-s':'')+'" onclick="mdOpenCell('+ti+','+ci+')">'
     +(small?'':'<span class="md-no">'+(ci+1)+({auto:' ⚡',soon:' ⏳',num:' ✏',done:' ✔'}[cell[1]]||'')+'</span><span class="md-t">'+cell[0]+'</span>')+'</button>';}
-function mdThemeCount(t,ym){var y=0,o=0;t.c.forEach(function(cell){var col=mdColor(mdCalc(cell,ym).rate);if(col==='yellow')y++;else if(col==='orange')o++;});return{y:y,o:o};}
+function mdThemeCount(t,ym){var y=0,o=0;t.c.forEach(function(cell){var col=mdCol(cell,mdCalc(cell,ym));if(col==='yellow')y++;else if(col==='orange')o++;});return{y:y,o:o};}
 var MD_POS=[0,1,2,3,5,6,7,8];// 3×3の中心(4)以外に1〜8を並べる
 function renderMandala(){
   var el=document.getElementById('mandala-area');if(!el)return;
@@ -2498,7 +2500,7 @@ function renderMandala(){
 function mdPop(title,body){var h='<div class="overlay" id="md-ov" onclick="if(event.target===this)this.remove()"><div class="popup dq"><div class="pop-ttl">'+title+'</div>'+body
   +'<button class="rbtn cl" style="width:100%;margin:10px 0 0;font-size:16px;padding:12px" onclick="document.getElementById(\'md-ov\').remove()">とじる</button></div></div>';
   var o=document.getElementById('md-ov');if(o)o.remove();document.getElementById('overlay-area').insertAdjacentHTML('beforeend',h);}
-function mdOpenCell(ti,ci){var t=MANDALA.themes[ti],cell=t.c[ci],ym=mdYM(),c=mdCalc(cell,ym),col=mdColor(c.rate);
+function mdOpenCell(ti,ci){var t=MANDALA.themes[ti],cell=t.c[ci],ym=mdYM(),c=mdCalc(cell,ym),col=mdCol(cell,c);
   var st=c.rate===null?'—':Math.round(Math.min(c.rate,9.99)*100)+'%';
   var colTxt={yellow:'<b class="y">■</b> 達成',orange:'<b class="o">■</b> もう一歩',none:'□ まだ'}[col];
   var mL=(+ym.slice(5))+'月',inp='';
