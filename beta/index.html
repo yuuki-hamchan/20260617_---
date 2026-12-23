@@ -51,6 +51,9 @@ b.y{color:#f0c040}b.o{color:#e07020}
 .md-row span{color:#f0e6c8;font-size:16px}
 .md-row>button{width:52px;height:46px;font-size:24px;background:#2a1a3e;color:#f0c040;border:2px solid #8b6914;font-family:inherit;cursor:pointer}
 .md-opt{flex:1;padding:12px 2px!important;width:auto!important;height:auto!important;font-size:15px!important;background:#0a0a2a!important;color:#f0e6c8!important;border:2px solid #4a3a6a!important}
+.md-dep{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #2a2a4a;font-size:15px;color:#f0e6c8}
+.md-dep span:first-child{min-width:92px;color:#c0b090}.md-dep span:nth-child(2){flex:1}
+.md-dep.out{opacity:.55}.md-dep button{background:none;border:1px solid #6a3a3a;color:#f08080;font-size:15px;padding:2px 8px;cursor:pointer}
 .md-opt.on{border-color:#f0c040!important;box-shadow:0 0 0 2px #f0c040;color:#f0c040!important}
 .scr{display:none}.scr.active{display:block}
 .panel{background:#0d0520;border:2px solid #8b6914;padding:7px;margin-bottom:7px}
@@ -2372,7 +2375,7 @@ var MANDALA={year:2027,theme:'稼いで、整えて、楽しむ2027',center:'202
   ['仕事関連の本を月1冊読む','auto',{k:'booksMonth',target:1}],
   ['学んだことを研修スライドに反映して年2回更新する','num',{m:'count',t:2,u:'回'}]]},
  {n:'お金',i:'💰',c:[
-  ['貯金50万円に到達する','num',{m:'value',t:500000,u:'円',l:'今の貯金額',orangeAt:300000}],
+  ['2027年に50万円を貯金に回す','num',{m:'deposits',t:500000,u:'円',orangeAt:300000}],
   ['先取り貯金を毎月実行する','num',{m:'monthly',t:1,u:'回'}],
   ['レシート記録を継続する（記録クエスト）','auto',{k:'expenseMonth'}],
   ['月の支出を毎月レビューする（年12回）','num',{m:'monthly',t:1,u:'回'}],
@@ -2455,6 +2458,9 @@ function mdCalc(cell,ym){
     if(!d)return{rate:0,txt:'まだ'};
     return d.s==='done'?{rate:1,txt:'完了（'+d.d+'）'}:{rate:0.5,txt:'途中（'+d.d+'〜）'};}
   if(cell[1]==='num'){var u=r.u,y=mdYear(ym)+'年';
+    if(r.m==='deposits'){var dy=String(MANDALA.year),sum=0,cnt=0;(mdData().deposits||[]).forEach(function(x){if(x.d&&x.d.slice(0,4)===dy){sum+=mdNum(x.a)||0;cnt++;}});
+      var rd=sum>=r.t?1:(sum>=r.orangeAt?0.5:Math.min(0.49,sum/r.t));
+      return{rate:rd,txt:dy+'年に貯金に回した合計 '+sum.toLocaleString()+u+'（'+cnt+'回）/ 目標 '+r.t.toLocaleString()+u+'（'+r.orangeAt.toLocaleString()+u+'でオレンジ）'};}
     if(r.m==='count'){var tot=0;mdMonthsUpTo(ym).forEach(function(k){tot+=mdVal(cell.id,k)||0;});var cm=mdVal(cell.id,ym)||0;
       return{rate:tot/r.t,txt:y+'の合計 '+tot+' / '+r.t+u+'（今月 '+cm+u+'）'};}
     if(r.m==='monthly'){var c=mdVal(cell.id,ym)||0;return{rate:c/r.t,txt:'今月 '+c+' / '+r.t+u+'（毎月リセット）'};}
@@ -2547,7 +2553,16 @@ function mdOpenCell(ti,ci){var t=MANDALA.themes[ti],cell=t.c[ci],ym=mdYM(),c=mdC
   var st=c.rate===null?'—':Math.round(Math.min(c.rate,9.99)*100)+'%';
   var colTxt={yellow:'<b class="y">■</b> 達成',orange:'<b class="o">■</b> もう一歩',none:'□ まだ'}[col];
   var mL=(+ym.slice(5))+'月',inp='';
-  if(cell[1]==='num'){var r=cell[2],cur=mdVal(cell.id,ym);
+  if(cell[1]==='num'&&cell[2].m==='deposits'){var dy=String(MANDALA.year),list=(mdData().deposits||[]).map(function(x,i){return{x:x,i:i};}).sort(function(a,b){return a.x.d<b.x.d?1:-1;});
+    inp='<div class="md-in"><div class="md-inl">貯金に回した金額を記録</div>'
+      +'<div class="md-row"><input id="md-dd" type="date" value="'+TDK+'" style="font-size:16px"></div>'
+      +'<div class="md-row" style="margin-top:6px"><input id="md-da" type="number" inputmode="numeric" placeholder="0"><span>円</span></div>'
+      +'<button class="rb-done" style="margin-top:8px" onclick="mdAddDep('+ti+','+ci+')">＋ 記録する</button>'
+      +'<div class="md-inl" style="margin-top:10px">記録したもの</div>'
+      +(list.length?list.map(function(o){var out=o.x.d.slice(0,4)!==dy;
+        return '<div class="md-dep'+(out?' out':'')+'"><span>'+o.x.d.replace(/-/g,'/')+'</span><span>'+(mdNum(o.x.a)||0).toLocaleString()+'円'+(out?'（'+dy+'年以外は数えません）':'')+'</span><button onclick="mdDelDep('+o.i+','+ti+','+ci+')">🗑</button></div>';}).join(''):'<div class="md-dt" style="margin-top:0">まだありません</div>')
+      +'</div>';}
+  else if(cell[1]==='num'){var r=cell[2],cur=mdVal(cell.id,ym);
     var lab=r.l?r.l+'（'+mL+'）':(r.m==='monthly'||r.m==='count'?mL+'にやった回数':mL+'の値');
     inp='<div class="md-in"><div class="md-inl">'+lab+'</div><div class="md-row">'
       +(r.m==='count'||r.m==='monthly'?'<button onclick="mdStep(-1)">−</button>':'')
@@ -2563,6 +2578,10 @@ function mdOpenCell(ti,ci){var t=MANDALA.themes[ti],cell=t.c[ci],ym=mdYM(),c=mdC
   mdPop(t.i+' '+t.n+' '+(ci+1),'<div class="dq-msg" style="font-size:18px">'+cell[0]+'</div>'
     +'<div class="md-dt"><div>種類：'+MD_TYPE[cell[1]]+'</div>'+(c.rate!==null?'<div>達成率：'+st+'　'+colTxt+'</div><div>'+c.txt+'</div>':'')
     +'</div>'+(cell[1]==='auto'?'<div class="md-in"><div class="md-inl">📝 記録する場所</div><div class="md-dt" style="margin-top:2px">'+mdHowTo(cell[2])+'</div></div>':'')+inp);}
+function mdAddDep(ti,ci){var d=document.getElementById('md-dd').value,a=mdNum(document.getElementById('md-da').value);
+  if(!d||!a||a<=0){showMsg('日付と金額を入れてください');return;}
+  var m=mdData();m.deposits=m.deposits||[];m.deposits.push({d:d,a:a});sv();renderMandala();mdOpenCell(ti,ci);showMsg('🐷 '+a.toLocaleString()+'円を貯金に回した！');}
+function mdDelDep(i,ti,ci){var m=mdData();if(!m.deposits||!m.deposits[i])return;if(!confirm('この記録を消しますか？'))return;m.deposits.splice(i,1);sv();renderMandala();mdOpenCell(ti,ci);showMsg('🗑 記録を消しました');}
 function mdStep(n){var e=document.getElementById('md-v');var v=(mdNum(e.value)||0)+n;e.value=Math.max(0,v);}
 function mdSaveVal(id,ti,ci){var e=document.getElementById('md-v'),v=mdNum(e.value),m=mdData(),ym=mdYM();
   m.vals[id]=m.vals[id]||{};if(v===null)delete m.vals[id][ym];else m.vals[id][ym]=v;sv();renderMandala();mdOpenCell(ti,ci);showMsg('✏ 保存しました！');}
