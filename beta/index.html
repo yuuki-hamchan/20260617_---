@@ -2564,10 +2564,10 @@ function renderMandala(){
   h+='</div>';el.innerHTML=h;}
 // ===== 期間別（日々・週間・月間・エニタイム）=====
 var MD_PERIODS=[
- {k:'daily',n:'日々',i:'📅',d:'毎日つみあげるマス'},
- {k:'weekly',n:'週間',i:'🗓',d:'週ごとに判定するマス（月曜はじまり）'},
- {k:'monthly',n:'月間',i:'📆',d:'月ごとに判定するマス（毎月リセット）'},
- {k:'any',n:'エニタイム',i:'✨',d:'年に◯回・1回やればOKのマス（いつでも）'}];
+ {k:'daily',n:'Daily',i:'📅',d:'毎日つみあげるマス'},
+ {k:'weekly',n:'Weekly',i:'🗓',d:'週ごとに判定するマス（月曜はじまり）'},
+ {k:'monthly',n:'Monthly',i:'📆',d:'月ごとに判定するマス（毎月リセット）'},
+ {k:'any',n:'Anytime',i:'✨',d:'年に◯回・1回やればOKのマス（いつでも）'}];
 function mdPeriodOf(cell){var r=cell[2]||{};
   if(cell[1]==='auto'){if(r.k==='noteStreak'||r.k==='expenseMonth')return 'daily';if(r.k==='weekly')return 'weekly';
     if(r.k==='monthCount'||r.k==='booksMonth')return 'monthly';return 'any';}
