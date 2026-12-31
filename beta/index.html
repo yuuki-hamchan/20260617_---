@@ -819,6 +819,7 @@ function showMsg(t){
 }
 function sw(t){
   resetMsg();
+  window.scrollTo(0,0);
   document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.mtb').forEach(b=>b.classList.remove('active'));
   document.getElementById('s-'+t).classList.add('active');
