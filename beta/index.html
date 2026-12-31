@@ -2574,7 +2574,7 @@ function mdPeriodOf(cell){var r=cell[2]||{};
   if(cell[1]==='num'&&r.m==='monthly')return 'monthly';
   return 'any';}
 function mdPeriodTabs(view){var cur=String(view).indexOf('p-')===0?view.slice(2):'';
-  return '<div class="md-ptabs"><button class="'+(cur?'':'on')+'" onclick="window._mdView=\'top\';renderMandala()">🔲<br>マス</button>'
+  return '<div class="md-ptabs"><button class="'+(cur?'':'on')+'" onclick="window._mdView=\'top\';renderMandala()">🔲<br>Grid</button>'
     +MD_PERIODS.map(function(p){return '<button class="'+(cur===p.k?'on':'')+'" onclick="window._mdView=\'p-'+p.k+'\';renderMandala()">'+p.i+'<br>'+p.n+'</button>';}).join('')+'</div>';}
 function mdPeriodHTML(pk,ym){var P=MD_PERIODS.find(function(p){return p.k===pk;}),rows=[],y=0,o=0;
   MANDALA.themes.forEach(function(t,ti){t.c.forEach(function(cell,ci){if(mdPeriodOf(cell)!==pk)return;
