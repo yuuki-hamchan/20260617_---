@@ -54,6 +54,20 @@ b.y{color:#f0c040}b.o{color:#e07020}
 .md-dep{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #2a2a4a;font-size:15px;color:#f0e6c8}
 .md-dep span:first-child{min-width:92px;color:#c0b090}.md-dep span:nth-child(2){flex:1}
 .md-dep.out{opacity:.55}.md-dep button{background:none;border:1px solid #6a3a3a;color:#f08080;font-size:15px;padding:2px 8px;cursor:pointer}
+.md-ptabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 8px}
+.md-ptabs button{min-height:54px;background:#0a0a2a;border:2px solid #4a3a6a;color:#f0e6c8;font-family:inherit;font-size:13px;line-height:1.3;cursor:pointer;padding:4px 0}
+.md-ptabs button.on{border-color:#f0c040;color:#f0c040;background:#2a1a3e}
+.md-phead{font-size:14px;color:#f0e6c8;margin:2px 0 8px;line-height:1.6}
+.md-prow{display:flex;align-items:center;gap:8px;min-height:64px;padding:8px;margin-bottom:6px;background:#0a0a2a;border:1px solid #4a3a6a;cursor:pointer}
+.md-prow.md-yellow{background:#f0c040;border-color:#fff2a0}.md-prow.md-yellow .md-ptt,.md-prow.md-yellow .md-psub{color:#2a1a00}
+.md-prow.md-orange{background:#d06a10;border-color:#f0a050}.md-prow.md-orange .md-psub{color:#ffe0c0}
+.md-pic{font-size:22px;flex:none}
+.md-pbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.md-ptt{font-size:15px;color:#fff;line-height:1.35}
+.md-psub{font-size:12px;color:#c0b090;line-height:1.4}
+.md-qa{flex:none;min-width:58px;height:46px;background:#2a1a3e;border:2px solid #8b6914;color:#f0c040;font-family:inherit;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.md-qa.on{background:#fff2a0;color:#2a1a00}
+.md-qa.ghost{background:none;border:none;min-width:24px;font-size:16px;cursor:inherit}
 .md-opt.on{border-color:#f0c040!important;box-shadow:0 0 0 2px #f0c040;color:#f0c040!important}
 .scr{display:none}.scr.active{display:block}
 .panel{background:#0d0520;border:2px solid #8b6914;padding:7px;margin-bottom:7px}
@@ -2518,6 +2532,8 @@ function renderMandala(){
   h+='<div class="panel"><div class="ptl">🗺 マンダラ '+MANDALA.year+'</div>'
     +'<div class="md-theme">'+MANDALA.theme+'</div>'
     +'<div class="md-nav"><button onclick="mdMove(-1)">◀</button><span>'+ym.replace('-','年')+'月</span><button onclick="mdMove(1)"'+(ym>=TDK.slice(0,7)?' disabled':'')+'>▶</button></div>';
+  h+=mdPeriodTabs(view);
+  if(String(view).indexOf('p-')===0){h+=mdPeriodHTML(view.slice(2),ym)+'</div>';el.innerHTML=h;return;}
   if(view==='top'){
     var cells=[];MANDALA.themes.forEach(function(t,ti){var n=mdThemeCount(t,ym);
       cells[MD_POS[ti]]='<button class="md-c md-th" onclick="window._mdView='+ti+';renderMandala()"><span class="md-ic">'+t.i+'</span><span class="md-tn">'+t.n+'</span><span class="md-cnt"><b class="y">■</b>'+n.y+' <b class="o">■</b>'+n.o+' /8</span></button>';});
@@ -2546,6 +2562,36 @@ function renderMandala(){
       +'<button class="rbtn" style="flex:1;margin:0" onclick="window._mdView=('+ti3+'+1)%8;renderMandala()">次 ▶</button></div>';
   }
   h+='</div>';el.innerHTML=h;}
+// ===== 期間別（日々・週間・月間・エニタイム）=====
+var MD_PERIODS=[
+ {k:'daily',n:'日々',i:'📅',d:'毎日つみあげるマス'},
+ {k:'weekly',n:'週間',i:'🗓',d:'週ごとに判定するマス（月曜はじまり）'},
+ {k:'monthly',n:'月間',i:'📆',d:'月ごとに判定するマス（毎月リセット）'},
+ {k:'any',n:'エニタイム',i:'✨',d:'年に◯回・1回やればOKのマス（いつでも）'}];
+function mdPeriodOf(cell){var r=cell[2]||{};
+  if(cell[1]==='auto'){if(r.k==='noteStreak'||r.k==='expenseMonth')return 'daily';if(r.k==='weekly')return 'weekly';
+    if(r.k==='monthCount'||r.k==='booksMonth')return 'monthly';return 'any';}
+  if(cell[1]==='num'&&r.m==='monthly')return 'monthly';
+  return 'any';}
+function mdPeriodTabs(view){var cur=String(view).indexOf('p-')===0?view.slice(2):'';
+  return '<div class="md-ptabs"><button class="'+(cur?'':'on')+'" onclick="window._mdView=\'top\';renderMandala()">🔲<br>マス</button>'
+    +MD_PERIODS.map(function(p){return '<button class="'+(cur===p.k?'on':'')+'" onclick="window._mdView=\'p-'+p.k+'\';renderMandala()">'+p.i+'<br>'+p.n+'</button>';}).join('')+'</div>';}
+function mdPeriodHTML(pk,ym){var P=MD_PERIODS.find(function(p){return p.k===pk;}),rows=[],y=0,o=0;
+  MANDALA.themes.forEach(function(t,ti){t.c.forEach(function(cell,ci){if(mdPeriodOf(cell)!==pk)return;
+    var c=mdCalc(cell,ym),col=mdCol(cell,c);if(col==='yellow')y++;else if(col==='orange')o++;
+    var txt=String(c.txt||'').replace(/<br>.*$/,''),act='',r=cell[2]||{};
+    if(cell[1]==='num'&&(r.m==='count'||r.m==='monthly'))act='<button class="md-qa" onclick="event.stopPropagation();mdQuickAdd(\''+cell.id+'\')">＋1</button>';
+    else if(cell[1]==='done'){var d=mdDone(cell.id,ym);act='<button class="md-qa'+(d&&d.s==='done'?' on':'')+'" onclick="event.stopPropagation();mdQuickDone(\''+cell.id+'\')">'+(d&&d.s==='done'?'🟨完了':d?'🟧途中':'□')+'</button>';}
+    else act='<span class="md-qa ghost">'+({auto:'⚡',num:'✏'}[cell[1]]||'')+'</span>';
+    rows.push('<div class="md-prow md-'+col+'" onclick="mdOpenCell('+ti+','+ci+')"><span class="md-pic">'+t.i+'</span>'
+      +'<span class="md-pbody"><span class="md-ptt">'+cell[0]+'</span><span class="md-psub">'+t.n+' '+(ci+1)+'　'+txt+'</span></span>'+act+'</div>');});});
+  return '<div class="md-phead">'+P.i+' '+P.n+'：'+P.d+'<br><b class="y">■</b>'+y+'　<b class="o">■</b>'+o+'　/ '+rows.length+'マス</div>'
+    +rows.join('')+'<div class="md-legend">行をタップでくわしく・入力　＋1＝今月に1回足す</div>';}
+function mdQuickAdd(id){var m=mdData(),ym=mdYM();m.vals[id]=m.vals[id]||{};m.vals[id][ym]=(mdNum(m.vals[id][ym])||0)+1;sv();renderMandala();showMsg('✏ +1しました！');}
+function mdQuickDone(id){var m=mdData(),y=mdYear(mdYM());m.done[y]=m.done[y]||{};var d=m.done[y][id];
+  var nx=!d?'part':d.s==='part'?'done':'';
+  if(!nx)delete m.done[y][id];else m.done[y][id]={s:nx,d:TDK};sv();renderMandala();
+  showMsg(nx==='done'?'🟨 完了！おめでとう！':nx==='part'?'🟧 途中にしました':'□ まだに戻しました');}
 function mdPop(title,body){var h='<div class="overlay" id="md-ov" onclick="if(event.target===this)this.remove()"><div class="popup dq"><div class="pop-ttl">'+title+'</div>'+body
   +'<button class="rbtn cl" style="width:100%;margin:10px 0 0;font-size:16px;padding:12px" onclick="document.getElementById(\'md-ov\').remove()">とじる</button></div></div>';
   var o=document.getElementById('md-ov');if(o)o.remove();document.getElementById('overlay-area').insertAdjacentHTML('beforeend',h);}
