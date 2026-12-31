@@ -792,7 +792,13 @@ function resetToday(){
   if(D.reviewDone)delete D.reviewDone[TDK];
   sv();location.reload();
 }
-function sv(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+function sv(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){svFail(e);}}
+// 保存できなかったときに知らせる（1回だけ）
+var _svWarned=false;
+function svFail(e){if(_svWarned)return;_svWarned=true;
+  setTimeout(function(){alert('⚠ 記録をスマホに保存できませんでした。\n\n・Safariの「プライベート」で開いていませんか？（通常のタブで開いてください）\n・スマホの空き容量が少なくないか確認してください\n\nこのままだと、アプリを閉じると記録が消えます。');},300);}
+// 保存の消去を防ぐ（対応しているブラウザだけ）
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 
 const TODAY=new Date();
 const TDK=dk(TODAY);
